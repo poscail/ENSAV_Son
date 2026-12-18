@@ -57,25 +57,125 @@ body{padding-bottom:12px}
 .ens-listen-only #morphTest,.ens-listen-only #controlsPanel,.ens-listen-only #visualPanel,.ens-listen-only #lessonDesc,.ens-listen-only #sourceRow,.ens-listen-only #psy,.ens-listen-only #procTask,.ens-listen-only #sources,.ens-listen-only #fxSources,.ens-listen-only #procF,.ens-listen-only #procInfo,.ens-listen-only #fxHelp,.ens-listen-only #task,.ens-listen-only #faderPanel,.ens-listen-only #osc2panel,.ens-listen-only #synthControls,.ens-listen-only #ab6,.ens-listen-only #book,.ens-listen-only main>details,.ens-listen-only #matchTag,.ens-listen-only #fxMatchLabel{display:none!important}
 #ensLiveCompare button[aria-pressed=true],#process button[aria-pressed=true]{background:#a6e3bc;color:#14251c}
 @media(max-width:650px){#ensAnalysis canvas,#inst #ensAnalysis canvas{height:150px}#ensToolbar{gap:4px}#ensToolbar button{font-size:13px;padding:6px 8px}#inst #less{max-height:26vh}}
-</style><meta name="theme-color" content="#141414"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><div id="ensToolbar" role="navigation" aria-label="Commandes de l’instrument"><button id="ensModules">Modules</button><select id="mobileModules" aria-label="Choisir le module"></select><button id="ensSources">Sources / import</button><button id="ensActivateMidi">Activer MIDI</button><button id="ensMidiToggle">MIDI Learn</button><button id="ensActivateOsc">Activer OSC</button><button id="ensAnalysisToggle">Analyse</button><button id="ensBlind">Écoute seule</button><button id="mobileMore" aria-expanded="false" aria-controls="mobileExtras">MIDI / OSC / fichiers</button><div id="mobileExtras" hidden><button id="mobileMidi">Activer MIDI</button><button id="mobileLearn">MIDI Learn</button><button id="mobileOsc">Activer OSC</button><a class="download-link" href="./ENSAV_Pack_Sons_v1.zip" download>Pack de sons WAV</a><button id="mobileInstall" hidden>Installer</button><small id="pwaStatus" role="status"></small></div><a id="desktopPack" class="download-link" href="./ENSAV_Pack_Sons_v1.zip" download>Pack WAV</a></div><div id="ensStartupStatus" role="status">Chargement… Si les boutons restent inactifs, télécharger le fichier HTML et l’ouvrir dans un navigateur (pas dans un aperçu).</div><main><header><div><div class="eyebrow">ENSAV · V1.4</div><h1>Compression</h1></div><div class="tag">Hors ligne · 48 kHz · DSP embarqué</div></header>
-<nav id="nav" aria-label="Modules de compression"></nav><section class="panel"><h2 id="lessonTitle"></h2><p id="lessonDesc"></p><div class="row" id="sourceRow"><label for="src">Source</label><select id="src"><option value="level">Niveaux</option><option value="attack">Impacts</option><option value="release">Fond + événements</option><option value="scene">Scène réverbérante</option><option value="am">Bruit modulé</option><option value="probe">Son faible après un son fort</option><option value="vocode">Parole vocodée (8 bandes)</option><option value="voice">Parole synthétique non vocodée</option><option value="custom" disabled>Import personnel</option></select><label class="file">Importer un son <input type="file" id="file" accept="audio/*,.wav,.aif,.aiff,.flac"></label></div><div id="psy" hidden style="margin-top:12px"><div id="amControls" class="row" hidden><label>Modulation <select id="amRate"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select> Hz</label><label>Profondeur <select id="amDepth"><option>20</option><option>40</option><option selected>80</option><option>95</option></select> %</label></div><div id="probeControls" class="row" hidden><label>Délai après le son fort <select id="probeDelay"><option>20</option><option>50</option><option selected>100</option><option>200</option><option>500</option></select> ms</label><label><input id="probeMask" type="checkbox" checked> Son fort présent</label></div><p class="muted" id="psyHint"></p></div></section>
-<section class="panel"><div class="row spread"><h3>Écoute comparative</h3><span class="tag" id="matchTag">Sonie compensée</span></div><div class="listen" id="listen"></div><div class="row" style="margin-top:10px"><button id="stop">■ Stop</button><button id="loop" aria-pressed="false">Loop</button><label for="vol">Écoute <span id="volVal">−12 dB</span></label><input id="vol" type="range" min="-40" max="0" value="-12" style="width:115px"><span class="muted" id="playing">Arrêt</span></div><div class="progress"><i id="playProgress"></i></div><div id="status" role="status">Commencer à faible volume.</div></section>
-<section id="controlsPanel" class="panel"><div class="row spread"><h3>Compression · B</h3><label><input type="checkbox" id="match" checked> Sonie compensée</label></div><div class="controls" id="controls"></div><div class="row" id="presets" style="margin-top:10px"></div><p class="muted" id="paramHint"></p></section>
+</style><meta name="theme-color" content="#141414"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
+/* V1.4.1 · Mobile: module, source, audition, paramètres et clavier clairement séparés. */
+.import-info{display:block;color:var(--muted);overflow-wrap:anywhere;line-height:1.4;margin-top:6px;max-width:100%}.import-info:empty{display:none}.import-info.error{color:#ff998b}
+#importExcerpt{color:var(--text);background:var(--panel);border:1px solid #777;border-radius:12px;padding:18px;width:min(460px,calc(100% - 24px));max-height:90dvh;overflow:auto}#importExcerpt::backdrop{background:#000b}#importExcerpt label{display:block;font-weight:600;margin-top:10px}#importExcerpt input{width:100%;border:1px solid #666;background:#161616;color:var(--text);border-radius:8px;padding:10px;font-size:16px}#importExcerpt .row{justify-content:flex-end;margin-top:12px}
+.mobile-section-title{display:none}
+@media(max-width:720px),(pointer:coarse) and (max-width:950px){
+  .mobile-section-title{display:block;width:100%;margin:0 0 6px;font-size:16px;line-height:1.3;font-weight:650;color:var(--text);grid-column:1/-1}
+  .mobile-section-title.mobile-inline{display:inline;font-size:inherit}
+  #ensToolbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  #mobileModules{grid-column:1/-1;border-color:#747474;background:#242424;color:var(--text);border-radius:8px;font-weight:650;min-height:44px}
+  #ensToolbar button{font-size:12px;line-height:1.15;min-height:40px;padding:5px 3px}
+  #mobileExtras{grid-column:1/-1}
+  #ensToolbar #mobileMore{font-size:12px}
+  main,#inst{padding-top:10px}
+  main header,#inst header{padding-bottom:8px}
+  main header .tag{display:none}
+  #inst header #back,main header button{display:none}
+  main header h1,#inst header h1{font-size:24px;margin:4px 0;letter-spacing:-.03em}
+  #sourceRow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+  #sourceRow>label[for=src]{display:none}
+  #sourceRow select{width:100%}
+  #listen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #listen button{min-width:0;width:100%;min-height:46px;font-size:14px;padding:7px;line-height:1.25}
+  #compTransportRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+  #compTransportRow label,#compTransportRow #vol,#compTransportRow #playing{grid-column:1/-1}
+  #compTransportRow label{margin-top:6px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:8px}
+  #compTransportRow #vol,#volumeRow #volume{margin:0}
+  #controlsPanel .controls .control,#inst #procF>label,#inst #faders>label,#inst #osc2panel article>label{padding:10px 11px 6px;background:#161616;border:1px solid #414141;border-radius:8px;min-width:0}
+  #controlsPanel .controls{gap:8px}
+  #controlsPanel .control label{font-size:14px;font-weight:600;flex-wrap:wrap}
+  #inst #procF>label,#inst #faders>label{font-weight:550;overflow-wrap:anywhere}
+  #inst #procF label>select,#inst #procF input[type=number]{display:block;width:100%;margin:8px 0 4px}
+  #inst #procF input[type=range],#inst #faders input[type=range],#inst #osc2panel input[type=range]{display:block;clear:both;margin:4px 0 0}
+  #inst #faders label>small{color:var(--muted);font-size:10px;white-space:nowrap}
+  #inst{display:flex;flex-direction:column;gap:9px}
+  #inst > *{order:10;min-width:0}
+  #inst > header{order:0}
+  #inst > #less{order:1}
+  #inst > #goalPanel,#inst > #process{order:2}
+  #inst > #synthControls{order:3}
+  #inst > #ensLiveCompare{order:4}
+  #inst > #volumeRow{order:5}
+  #inst > #sampleControls{order:6}
+  #inst > #keys{order:7}
+  #inst > #osc2panel{order:8}
+  #inst > #faderPanel{order:9}
+  #inst > #ab6{order:9}
+  #inst > .panel{margin:0}
+  #inst #process{display:flex;flex-direction:column;gap:10px}
+  #process>.eyebrow{order:0}
+  #process>h2{order:1;margin:0}
+  #process>#procTask{order:2;margin:0}
+  #process>#fxSources{order:3}
+  #process>div.row:has(#morphTest){order:4}
+  #process>#fxTransportRow{order:5}
+  #process>#fxParameters{order:6}
+  #process>#procInfo{order:7}
+  #process>#fxHelp{order:8;margin-bottom:0}
+  #inst #sources{display:none}
+  #inst #fxSources{border-top:1px solid var(--line);padding-top:12px;margin:0!important;gap:8px}
+  #inst #fxSources>div{border:1px solid #414141;border-radius:8px;background:#161616;padding:10px}
+  #inst #fxSources label.file{padding:6px 8px;min-height:0}
+  #inst #fxTransportRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border-top:1px solid var(--line);padding-top:12px}
+  #inst #fxTransportRow button{min-width:0;width:100%;line-height:1.2;padding:8px;font-size:14px}
+  #inst #fxMatchLabel{grid-column:1/-1;padding:2px 0}
+  #inst #saveFx{grid-column:1/-1}
+  #inst #fxParameters{border-top:1px solid var(--line);padding-top:12px}
+  #inst #procF{margin:0!important;gap:8px}
+  #inst #volumeRow,#inst #ab6,#inst #synthControls,#inst #sampleControls{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  #inst #volumeRow label{display:block;margin:0}
+  #inst #sdVolVal{float:right;color:#a6e3bc;font-weight:650;max-width:62%;text-align:right}
+  #inst #volumeRow input[type=range]{display:block;clear:both;width:100%!important}
+  #inst #live,#inst #keyboardGuard{width:100%;font-size:12px}
+  #inst #keyboardGuard:empty{display:none}
+  #inst #synthControls,#inst #sampleControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #inst #synthControls>label,#inst #sampleControls>label{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+  #inst #synthControls select,#inst #sampleControls select{width:100%}
+  #inst #synthControls strong,#inst #sampleControls strong{text-align:center}
+  #inst #synthControls button,#inst #sampleControls button{padding:6px;font-size:13px}
+  #inst #panic,#inst #samplePanic,#inst #sampleControls small{grid-column:1/-1}
+  #inst #ensLiveCompare{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+  #inst #ensLiveCompare button{min-width:0;padding:7px 5px;font-size:12px}
+  #inst #ensLiveCompare small{grid-column:1/-1}
+  #inst #keys{margin:0 0 3px;width:100%}
+  #inst #ab6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:6px}
+  #inst #ab6 button{min-width:0;padding:8px 5px;font-size:13px}
+  #inst #ab6 small{grid-column:1/-1}
+  #inst #faderPanel>h3{margin-bottom:10px}
+  #inst #fxSources,#inst #fxParameters,#inst #volumeRow,#inst #faderPanel,#sourceRow,#controlsPanel{scroll-margin-top:114px}
+}
+.ens-listen-only #fxParameters,.ens-listen-only #fxSources,.ens-listen-only #ab6{display:none!important}
+</style></head><body><div id="ensToolbar" role="navigation" aria-label="Commandes de l’instrument"><button id="ensModules">Modules</button><select id="mobileModules" aria-label="Choisir le module"></select><button id="ensSources">Sources / import</button><button id="ensActivateMidi">Activer MIDI</button><button id="ensMidiToggle">MIDI Learn</button><button id="ensActivateOsc">Activer OSC</button><button id="ensAnalysisToggle">Analyse</button><button id="ensBlind">Écoute seule</button><button id="mobileMore" aria-expanded="false" aria-controls="mobileExtras">MIDI / OSC / fichiers</button><div id="mobileExtras" hidden><button id="mobileMidi">Activer MIDI</button><button id="mobileLearn">MIDI Learn</button><button id="mobileOsc">Activer OSC</button><a class="download-link" href="./ENSAV_Pack_Sons_v1.zip" download>Pack de sons WAV</a><button id="mobileInstall" hidden>Installer</button><small id="pwaStatus" role="status"></small></div><a id="desktopPack" class="download-link" href="./ENSAV_Pack_Sons_v1.zip" download>Pack WAV</a></div><dialog id="importExcerpt" aria-labelledby="excerptTitle"><form method="dialog"><h2 id="excerptTitle">Choisir un extrait</h2><p id="excerptInfo"></p><label for="excerptStart">Début (secondes)</label><input id="excerptStart" type="number" step=".1" value="0" min="0"><label for="excerptDuration">Durée (secondes)</label><input id="excerptDuration" type="number" step=".1" value="30" min=".02" max="30"><p id="excerptRange" class="muted" role="status"></p><div class="row"><button value="cancel" formnovalidate>Annuler</button><button value="ok">Importer l’extrait</button></div></form></dialog><div id="ensStartupStatus" role="status">Chargement… Si les boutons restent inactifs, télécharger le fichier HTML et l’ouvrir dans un navigateur (pas dans un aperçu).</div><main><header><div><div class="eyebrow">ENSAV · V1.4.1</div><h1>Compression</h1></div><div class="tag">Hors ligne · 48 kHz · DSP embarqué</div></header>
+<nav id="nav" aria-label="Modules de compression"></nav><section class="panel"><h2 id="lessonTitle"></h2><p id="lessonDesc"></p><div class="row" id="sourceRow"><h3 class="mobile-section-title">Source sonore</h3><label for="src">Source</label><select id="src"><option value="level">Niveaux</option><option value="attack">Impacts</option><option value="release">Fond + événements</option><option value="scene">Scène réverbérante</option><option value="am">Bruit modulé</option><option value="probe">Son faible après un son fort</option><option value="vocode">Parole vocodée (8 bandes)</option><option value="voice">Parole synthétique non vocodée</option><option value="custom" disabled>Import personnel</option></select><label class="file">Importer un son <input type="file" id="file" accept="audio/*,.wav,.aif,.aiff,.flac"></label><small id="compImportInfo" class="import-info" role="status"></small></div><div id="psy" hidden style="margin-top:12px"><div id="amControls" class="row" hidden><label>Modulation <select id="amRate"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select> Hz</label><label>Profondeur <select id="amDepth"><option>20</option><option>40</option><option selected>80</option><option>95</option></select> %</label></div><div id="probeControls" class="row" hidden><label>Délai après le son fort <select id="probeDelay"><option>20</option><option>50</option><option selected>100</option><option>200</option><option>500</option></select> ms</label><label><input id="probeMask" type="checkbox" checked> Son fort présent</label></div><p class="muted" id="psyHint"></p></div></section>
+<section class="panel"><div class="row spread"><h3>Écoute comparative</h3><span class="tag" id="matchTag">Sonie compensée</span></div><div class="listen" id="listen"></div><div class="row" id="compTransportRow" style="margin-top:10px"><button id="stop">■ Stop</button><button id="loop" aria-pressed="false">Loop</button><label for="vol">Gain d’écoute <span id="volVal">+6 dB</span></label><input id="vol" type="range" min="-60" max="24" step="1" value="6" style="width:150px"><span class="muted" id="playing">Arrêt</span></div><div class="progress"><i id="playProgress"></i></div><div id="status" role="status">Commencer à faible volume.</div></section>
+<section id="controlsPanel" class="panel"><div class="row spread"><h3>Compression · B <span class="mobile-section-title mobile-inline">— paramètres</span></h3><label><input type="checkbox" id="match" checked> Sonie compensée</label></div><div class="controls" id="controls"></div><div class="row" id="presets" style="margin-top:10px"></div><p class="muted" id="paramHint"></p></section>
 <section class="panel" id="visualPanel"><div class="row spread"><h3>Mesures</h3><button id="reveal" aria-pressed="false">Afficher les mesures</button></div><div id="viz" hidden><canvas id="graph" role="img" aria-label="Enveloppes peak des signaux A et B et gain reduction"></canvas><p class="muted">Gris : A original · bleu : B compressé sans compensation · rouge : gain reduction en dB.</p><div class="stats"><div class="statbox"><small>Gain reduction max</small><span class="stat" id="grStat">—</span></div><div class="statbox"><small>Makeup B</small><span class="stat" id="gainStat">—</span></div><div class="statbox"><small>Sonie A / B (est.)</small><span class="stat" id="lufsStat">—</span></div></div></div></section>
 
 <details class="panel"><summary>Repères : termes utilisés</summary><dl class="gloss"><dt>Threshold</dt><dd>Niveau, en dBFS, au-delà duquel le compresseur commence à réduire le gain. 0 dBFS est le niveau maximal du signal numérique.</dd><dt>Ratio</dt><dd>Rapport entre le dépassement du threshold à l’entrée et à la sortie. À 4:1, un signal qui dépasse le threshold de 4 dB à l’entrée le dépasse de 1 dB à la sortie.</dd><dt>Attack</dt><dd>Durée de mise en place de la gain reduction après le dépassement du threshold (constante de temps à 63 %).</dd><dt>Release</dt><dd>Durée de retour du gain vers sa valeur normale lorsque le signal repasse sous le threshold.</dd><dt>Gain reduction</dt><dd>Atténuation appliquée à chaque instant, en dB. C’est la courbe rouge de la zone Mesures.</dd><dt>Peak et RMS</dt><dd>Le peak est la valeur instantanée maximale du signal ; le RMS est une moyenne de puissance sur une courte fenêtre, plus proche de l’intensité perçue.</dd><dt>Sonie compensée</dt><dd>Gain appliqué à B (makeup) pour que A et B aient une sonie estimée voisine : la comparaison porte alors sur la dynamique et le timbre plutôt que sur le volume. C’est une estimation.</dd><dt>Signal différentiel</dt><dd>Résidu A − B, avant compensation de sonie : ce qui disparaît ou apparaît quand la compression est appliquée. Commutez entre A, B et ce résidu sans rupture pour l’écouter.</dd><dt>Enveloppe et porteuse</dt><dd>L’enveloppe est l’évolution lente de l’amplitude ; la porteuse est le signal dont on garde la structure fine (timbre) et qui est multiplié par une enveloppe.</dd></dl></details>
-<details class="panel"><summary>Méthode de calcul et limites</summary><p>Compresseur numérique feed-forward, détecteur de peak lié entre les canaux, threshold et ratio à hard knee. Lissage exponentiel de la gain reduction en dB (constantes de temps à 63 %). Le modèle ne simule ni coloration analogique ni comportement propriétaire. Les temps affichés ne sont pas directement comparables à ceux de tous les plug-ins.</p><p>Makeup : estimation de sonie intégrée par pondération K à 48 kHz, blocs de 400 ms et gates absolu/relatif inspirés de BS.1770. Ce n'est pas une mesure certifiée ni une garantie d'égalité perceptive. Le mode Delta impose l'absence de compensation. Une atténuation commune prévient les crêtes numériques trop hautes ; aucun limiteur n'est utilisé. Réglages recalculés pendant la lecture, puis remplacés par un court fondu à position temporelle conservée. La latence dépend du calcul et de la durée du fichier.</p><p>Bruit modulé et bruit faible : génération déterministe filtrée. Parole française synthétique eSpeak, vocodage en huit bandes. Le masquage auditif ne se déduit pas de la seule gain reduction. Import mono ou stéréo, 30 secondes maximum ; décodage local par le navigateur.</p></details><footer>V1.4 · ENSAV / Parcours Son · Les sons importés et les traitements restent sur cet appareil.</footer></main>
+<details class="panel"><summary>Méthode de calcul et limites</summary><p>Compresseur numérique feed-forward, détecteur de peak lié entre les canaux, threshold et ratio à hard knee. Lissage exponentiel de la gain reduction en dB (constantes de temps à 63 %). Le modèle ne simule ni coloration analogique ni comportement propriétaire. Les temps affichés ne sont pas directement comparables à ceux de tous les plug-ins.</p><p>Makeup : estimation de sonie intégrée par pondération K à 48 kHz, blocs de 400 ms et gates absolu/relatif inspirés de BS.1770. Ce n'est pas une mesure certifiée ni une garantie d'égalité perceptive. Le mode Delta impose l'absence de compensation. Une atténuation commune prévient les crêtes numériques trop hautes ; aucun limiteur n'est utilisé pour la comparaison sur fichier. Le gain d’écoute, indépendant du traitement, est commun à toutes les variantes et plafonné à −2 dBFS crête échantillon. Réglages recalculés pendant la lecture, puis remplacés par un court fondu à position temporelle conservée. La latence dépend du calcul et de la durée du fichier.</p><p>Bruit modulé et bruit faible : génération déterministe filtrée. Parole française synthétique eSpeak, vocodage en huit bandes. Le masquage auditif ne se déduit pas de la seule gain reduction. Import mono ou stéréo : traitement par extrait de 30 secondes maximum ; sélection explicite d’un extrait pour les fichiers plus longs. Décodage local, sans transfert.</p></details><footer>V1.4.1 · ENSAV / Parcours Son · Les sons importés et les traitements restent sur cet appareil.</footer></main>
 <script>
 /* V1.1 · transport synchronisé, analyse et MIDI Learn (sans dépendance) */
 const ENS11=(()=>{
 const E=id=>document.getElementById(id), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const MON_CEILING=10**(-2/20);
+const monitorLin=db=>db<=-60?0:10**(db/20);
+const monitorPeak=map=>{let m=0;for(const channels of Object.values(map))for(const a of channels)for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);if(Number.isFinite(v)&&v>m)m=v}return m};
+const monitorSafe=(db,peak)=>Math.min(monitorLin(db),peak>0?MON_CEILING/peak:Infinity);
+const monitorDb=g=>g>0?20*Math.log10(g):-Infinity;
+const gainLabel=db=>!Number.isFinite(db)?'Muet':(db>=0?'+':'')+(Math.round(db*10)/10).toFixed(1).replace(/\.0$/,'')+' dB';
+function monitorLabel(requested,effective){return effective<-59?'Muet':gainLabel(effective)+(effective<requested-.15?' · crêtes (demandé '+gainLabel(requested)+')':'')}
 const fftSize=4096, bins=fftSize/2, cols=320, win=Float32Array.from({length:fftSize},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(fftSize-1)));
 let section='compression', data=null, live=null, generation=0, pending=false, blind=false, analysisVisible=false, midiVisible=false, result=null, targets=[], learner=null, maps={}, persistent=true, root=null, history=[], liveStamp=0, signature='', playCursor=null;
 try{maps=JSON.parse(localStorage.getItem('ensav11-midi')||'{}')||{}}catch{persistent=false}
 class Compare {
- constructor(onEnd=()=>{}){this.onEnd=onEnd;this.session=null;this.serial=0;this.prepared=null}
+ constructor(onEnd=()=>{},db=0){this.onEnd=onEnd;this.session=null;this.serial=0;this.prepared=null;this.monitorDb=db}
+ gainFor(p){return monitorSafe(this.monitorDb,p?.peak||0)}
+ setMonitor(db){this.monitorDb=db;let s=this.session;if(s)s.trim.gain.setTargetAtTime(this.gainFor(s.prepared),s.c.currentTime,.009);return monitorDb(this.gainFor(this.prepared))}
  prepare(map,sr,keep=false){
-  const old=this.session,p={map,sr,buffers:null};this.prepared=p;
+  const old=this.session,p={map,sr,buffers:null,peak:monitorPeak(map)};this.prepared=p;
   if(!keep||!old){if(!keep)this.stop();return}
   if(!p.map[old.key]){this.stop();this.onEnd();return}
   const buffers=this.buffers(old.c,p);if(!buffers)return;
@@ -83,16 +183,16 @@ class Compare {
   const at=old.c.currentTime+.012,duration=buffers[old.key].duration,elapsed=this.positionAt(old,at);
   let pos=old.loop?elapsed%duration:Math.min(elapsed,duration);
   if(!old.loop&&pos>=duration-.001){this.stop();this.onEnd();return}
-  const next=this.startSession(old.c,old.dest,old.key,old.loop,buffers,at,pos,true);
+  const next=this.startSession(old.c,old.dest,old.key,old.loop,buffers,at,pos,true,p);
   this.retire(old,at,.014);this.session=next
  }
  buffers(c,p){const n=Math.max(...Object.values(p.map).map(ch=>ch[0].length));if(!n)return null;
   if(!p.buffers){p.buffers={};for(const [k,ch] of Object.entries(p.map)){let buf=c.createBuffer(ch.length,n,p.sr);ch.forEach((a,i)=>buf.copyToChannel(a,i));p.buffers[k]=buf}}return p.buffers}
- startSession(c,dest,key,loop,buffers,at,offset,fade){
-  const mix=c.createGain();mix.gain.value=0;mix.connect(dest);
+ startSession(c,dest,key,loop,buffers,at,offset,fade,p){
+  const mix=c.createGain(),trim=c.createGain();mix.gain.value=0;trim.gain.value=this.gainFor(p);mix.connect(trim).connect(dest);
   mix.gain.setValueAtTime(0,at);mix.gain.linearRampToValueAtTime(1,at+(fade?.014:.006))
-  const s={c,dest,start:at,offset,duration:buffers[key].duration,nodes:{},loop,key,mix,left:Object.keys(buffers).length};
-  for(const [k,buffer] of Object.entries(buffers)){let node=c.createBufferSource(),g=c.createGain();node.buffer=buffer;node.loop=loop;g.gain.value=k===key?1:0;node.connect(g).connect(mix);s.nodes[k]={node,g};node.onended=()=>{try{node.disconnect();g.disconnect()}catch{}if(--s.left===0){try{mix.disconnect()}catch{}if(this.session===s){this.session=null;this.onEnd()}}};node.start(at,offset)}
+  const s={c,dest,start:at,offset,duration:buffers[key].duration,nodes:{},loop,key,mix,trim,prepared:p,left:Object.keys(buffers).length};
+  for(const [k,buffer] of Object.entries(buffers)){let node=c.createBufferSource(),g=c.createGain();node.buffer=buffer;node.loop=loop;g.gain.value=k===key?1:0;node.connect(g).connect(mix);s.nodes[k]={node,g};node.onended=()=>{try{node.disconnect();g.disconnect()}catch{}if(--s.left===0){try{mix.disconnect();trim.disconnect()}catch{}if(this.session===s){this.session=null;this.onEnd()}}};node.start(at,offset)}
   return s
  }
  retire(s,at,fade){try{const a=s.mix.gain;a.cancelScheduledValues(at);a.setValueAtTime(a.value,at);a.linearRampToValueAtTime(0,at+fade)}catch{}for(const {node} of Object.values(s.nodes)){try{node.stop(at+fade+.002)}catch{}}}
@@ -105,7 +205,7 @@ class Compare {
   let id=++this.serial;if(c.state!=='running')await c.resume();if(id!==this.serial)return false;
   if(this.session){if(this.session.key===key){this.stop();this.onEnd();return false}this.switch(key);return true}
   const p=this.prepared;if(!p?.map[key])return false;const buffers=this.buffers(c,p);if(!buffers)return false;
-  this.session=this.startSession(c,dest,key,loop,buffers,c.currentTime+.012,0,false);return true
+  this.session=this.startSession(c,dest,key,loop,buffers,c.currentTime+.012,0,false,p);return true
  }
 }
 
@@ -166,7 +266,7 @@ function init(){root=E('ensToolbar');
  E('ensModules').onclick=()=>{const target=section==='compression'?E('nav'):E('less');target?.scrollIntoView({block:'start'})};
  E('ensSources').onclick=()=>{blind=false;applyBlind();if(analysisVisible)refresh(false);let id=section==='compression'?'sourceRow':section.startsWith('fx:')?'fxSources':'synthControls';E(id)?.scrollIntoView({block:'start'});if(section.startsWith('synth:'))E('live').textContent='Source de synthèse : oscillateur. Pour importer un son, choisir un module de transformation (Grains, Delay, TCE…).'};
  E('ensAnalysisToggle').onclick=E('ensCloseAnalysis').onclick=()=>show('analysis');E('ensMidiToggle').onclick=E('ensCloseMidi').onclick=()=>show('midi');E('ensBlind').onclick=()=>{blind=!blind;learner=null;generation++;applyBlind();if(!blind)refresh()};for(const id of ['ensTZoom','ensTPos'])E(id).oninput=()=>refresh();for(const id of ['ensFZoom','ensFPos','ensShowA','ensShowB'])E(id).oninput=()=>refresh(false);E('ensReset').onclick=()=>{E('ensTZoom').value=E('ensFZoom').value=1;E('ensTPos').value=E('ensFPos').value=0;refresh()};window.addEventListener('resize',()=>refresh(false));requestAnimationFrame(animate);updateMap();applyBlind();E('ensStartupStatus').hidden=true;}
-return {Compare,delta,setFile,setLive,waiting,context,midiCC,inputTarget,hasMapping,init,get section(){return section},get debug(){return {data,live,result,targets,maps,history}}};
+return {Compare,monitorPeak,monitorSafe,monitorLin,monitorDb,monitorLabel,MON_CEILING,delta,setFile,setLive,waiting,context,midiCC,inputTarget,hasMapping,init,get section(){return section},get debug(){return {data,live,result,targets,maps,history}}};
 })();
 
 /* WSOLA: ratio = durée de sortie / durée d'entrée. Fenêtre ~40 ms,
@@ -243,10 +343,10 @@ const LESSONS=[
  {name:'Parole vocodée',title:'Parole vocodée',src:'vocode',desc:'Parole synthétique vocodée en huit bandes (180–7000 Hz, enveloppes à 50 Hz) : chaque bande ne conserve que son enveloppe d’amplitude.',p:{threshold:-30,ratio:8,attack:3,release:50}}
 ];
 const ORDER=[0,1,2,3,4,7,8,9,6];
-const compTransport=new ENS11.Compare(()=>stop());
+const compTransport=new ENS11.Compare(()=>stop(),6);
 let lesson=0,params={...LESSONS[0].p},ctx,master,sourceNode=null,playingKey='',started=0,offset=0,playLen=0,looping=false,cache={},current=null,rendered=null,busy=false,token=0,playToken=0,custom=null;
 function setStatus(s){$('status').textContent=s;}
-function getContext(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:SR});master=ctx.createGain();master.gain.value=lin(+$('vol').value);master.connect(ctx.destination);}return ctx;}
+function getContext(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:SR});master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}return ctx;}
 function embedded(key){if(cache[key])return cache[key];const raw=atob(EMBED[key]),a=new Float32Array(raw.length/2);for(let i=0;i<a.length;i++){let v=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8);a[i]=(v>=32768?v-65536:v)/32768;}return cache[key]=[a];}
 function compress(ch,p){const n=ch[0].length, out=ch.map(()=>new Float32Array(n)), gr=new Float32Array(n);let g=0;const ca=Math.exp(-1/(SR*p.attack/1000)),cr=Math.exp(-1/(SR*p.release/1000));for(let i=0;i<n;i++){let peak=0;for(const c of ch)peak=Math.max(peak,Math.abs(c[i]));const target=Math.max(0,db(peak)-p.threshold)*(1-1/p.ratio), c=target>g?ca:cr;g=c*g+(1-c)*target;gr[i]=g;const v=lin(-g);for(let j=0;j<ch.length;j++)out[j][i]=ch[j][i]*v;}return {out,gr};}
 function kFilter(a){const out=new Float64Array(a.length);let x1=0,x2=0,y1=0,y2=0,u1=0,u2=0,v1=0,v2=0;for(let i=0;i<a.length;i++){const x=a[i],y=1.53512485958697*x-2.69169618940638*x1+1.19839281085285*x2+1.69065929318241*y1-0.73248077421585*y2;x2=x1;x1=x;y2=y1;y1=y;const v=y-2*u1+u2+1.99004745483398*v1-0.99007225036621*v2;u2=u1;u1=y;v2=v1;v1=v;out[i]=v;}return out;}
@@ -259,7 +359,7 @@ function stimulus(key){if(key==='am'){const dur=6,n=SR*dur,a=noiseBand(n),rate=+
 function updatePsy(){const k=$('src').value;$('psy').hidden=!['am','probe','vocode','voice'].includes(k);$('amControls').hidden=k!=='am';$('probeControls').hidden=k!=='probe';$('psyHint').textContent=k==='am'?'Même bruit déterministe pour A et B. Le taux de modulation et sa profondeur sont des paramètres du stimulus, pas du compresseur.':k==='probe'?'Bruit faible après le son fort. Délai mesuré depuis la fin du son fort.':'Voix de synthèse hors ligne, même phrase avant et après vocodage. Aucun enregistrement humain.';}
 function getSource(){return $('src').value==='custom'?custom:stimulus($('src').value);}
 function computeCompression12({current,params,match,lesson}){const {out,gr}=compress(current,params);const la=loud(current),lb=loud(out),gain=match&&lesson!==4?clamp(la-lb,-24,24):0;const b=scale(out,lin(gain)),delta=delta12(current,out),raw={A:current,B:b};if(lesson===0)raw.PLUS=scale(current,lin(4));raw.DELTA=delta;const {map,safe}=safety(raw);return {map,gr,out,gain,la:loud(map.A),lb:loud(map.B),safe}}
-function compApply12(r,p,more=false,keep=true){rendered=r;compTransport.prepare(r.map,SR,keep);if(!document.querySelector("main").hidden)ENS11.setFile(r.map.A,r.map.B,SR,()=>compTransport.position(),keep);$('matchTag').textContent=p.lesson===4?'Sans compensation':p.match?'Sonie compensée':'Sans compensation';if(!$('viz').hidden)draw();setStatus((more?'Calcul · écoute maintenue…':'Prêt · '+(current[0].length/SR).toFixed(1)+' s')+(r.safe<1?' · atténuation commune '+db(r.safe).toFixed(1)+' dB':''))}
+function compApply12(r,p,more=false,keep=true){rendered=r;compTransport.prepare(r.map,SR,keep);updateCompMonitor();if(!document.querySelector("main").hidden)ENS11.setFile(r.map.A,r.map.B,SR,()=>compTransport.position(),keep);$('matchTag').textContent=p.lesson===4?'Sans compensation':p.match?'Sonie compensée':'Sans compensation';if(!$('viz').hidden)draw();setStatus((more?'Calcul · écoute maintenue…':'Prêt · '+(current[0].length/SR).toFixed(1)+' s')+(r.safe<1?' · atténuation commune '+db(r.safe).toFixed(1)+' dB':''))}
 const compJob12=new LatestDSP12([compress,kFilter,loud,scale,peak,safety,delta12],computeCompression12,compApply12,e=>setStatus('Calcul impossible : '+e));
 function compPayload12(){return {current,params:{...params},match:$('match').checked,lesson}}
 function calculate(){compJob12.cancel();updatePsy();current=getSource();if(!current)return;const p=compPayload12();compApply12(computeCompression12(p),p,false,false)}
@@ -274,16 +374,66 @@ function updateControls(sync){for(const [k,name,min,max,step,unit] of CONTROL){$
 let timer;function scheduleCalc(){if(!current)return;setStatus(compTransport.session?'Calcul · écoute maintenue…':'Calcul…');compJob12.schedule(compPayload12())}
 function buttons(items){if(!items.some(x=>x[0]==='DELTA'))items.push(['DELTA','Δ · résidu']);$('listen').innerHTML='';for(const [key,label] of items){const b=document.createElement('button');b.dataset.key=key;b.dataset.label=label;b.textContent='▶ '+label;b.setAttribute('aria-pressed','false');b.onclick=()=>play(key);$('listen').append(b);}}
 function buildPresets(){const arr=lesson===1?['attack',[.3,3,15,50]]:(lesson===2||lesson===8)?['release',[25,100,400,900]]:([7,9].includes(lesson))?['ratio',[1.5,2,4,8]]:lesson===3?['attack',[.3,3,15,50]]:null;$('presets').innerHTML='';if(arr)for(const v of arr[1]){const b=document.createElement('button');b.textContent=v+(arr[0]==='ratio'?':1':' ms');b.onclick=()=>{params[arr[0]]=v;updateControls(true);scheduleCalc();};$('presets').append(b);}$('paramHint').textContent=arr?'Les préréglages modifient un seul paramètre.':'Réglages appliqués pendant l’écoute, dès disponibilité du nouveau calcul.';}
-function enter(i){clearTimeout(timer);compJob12.cancel();token++;stop();lesson=i;params={...LESSONS[i].p};const l=LESSONS[i];$('lessonTitle').textContent=l.title;$('lessonDesc').textContent=l.desc;$('psy').hidden=true;$('viz').hidden=true;$('reveal').textContent='Afficher les mesures';$('reveal').setAttribute('aria-pressed','false');$('src').value=l.src;$('match').checked=i!==4&&i!==8;$('match').disabled=i===4;for(const [j,b] of [...$('nav').children].entries())b.setAttribute('aria-pressed',String(ORDER[j]===i));{buttons(i===0?[['A','A · original'],['PLUS','A +4 dB'],['B','B · compressé']]:i===4?[['A','A · original'],['B','B · compressé'],['DELTA','Δ · résidu']]:[['A','A · original'],['B','B · compressé']]);buildControls();buildPresets();compContext();calculate();}}
+function enter(i){clearTimeout(timer);compJob12.cancel();token++;stop();lesson=i;params={...LESSONS[i].p};const l=LESSONS[i];$('lessonTitle').textContent=l.title;$('lessonDesc').textContent=l.desc;$('psy').hidden=true;$('viz').hidden=true;$('reveal').textContent='Afficher les mesures';$('reveal').setAttribute('aria-pressed','false');$('src').value=l.src;importMessage('compImportInfo',l.src==='custom'?compImportMeta:'');$('match').checked=i!==4&&i!==8;$('match').disabled=i===4;for(const [j,b] of [...$('nav').children].entries())b.setAttribute('aria-pressed',String(ORDER[j]===i));{buttons(i===0?[['A','A · original'],['PLUS','A +4 dB'],['B','B · compressé']]:i===4?[['A','A · original'],['B','B · compressé'],['DELTA','Δ · résidu']]:[['A','A · original'],['B','B · compressé']]);buildControls();buildPresets();compContext();calculate();}}
 function draw(){if(!rendered)return;const can=$('graph'),w=Math.max(300,can.clientWidth),h=can.clientHeight||220,dpr=window.devicePixelRatio||1;can.width=w*dpr;can.height=h*dpr;const g=can.getContext('2d');g.scale(dpr,dpr);const x0=38,x1=w-8,W=x1-x0,y0=15,y1=h*.54,y2=h*.63,y3=h-22;g.font='10px system-ui';g.fillStyle='#b3ada5';g.fillText('Peak',4,13);g.fillText('GR dB',3,y2);g.strokeStyle='#363636';for(let j=0;j<=4;j++){const x=x0+W*j/4;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y3);g.stroke();g.fillText((current[0].length/SR*j/4).toFixed(1)+'s',x-8,h-7);}const p=Math.max(peak(current),1e-8),n=current[0].length;function env(ch,color){g.strokeStyle=color;g.beginPath();for(let x=0;x<W;x++){let m=0;for(let k=Math.floor(x*n/W);k<Math.floor((x+1)*n/W);k++)for(const a of ch)m=Math.max(m,Math.abs(a[k]));const y=y1-(y1-y0)*m/p;x?g.lineTo(x0+x,y):g.moveTo(x0+x,y);}g.stroke();}env(current,'#939393');env(rendered.out,'#8dc6df');let max=0;for(const v of rendered.gr)max=Math.max(max,v);let top=Math.max(6,Math.ceil(max/6)*6);g.strokeStyle='#ff665c';g.beginPath();for(let x=0;x<W;x++){const y=y2+(y3-y2)*rendered.gr[Math.floor(x*n/W)]/top;x?g.lineTo(x0+x,y):g.moveTo(x0+x,y);}g.stroke();g.fillStyle='#b3ada5';g.fillText('0',20,y2+4);g.fillText('−'+top,12,y3);$('grStat').textContent=max.toFixed(1)+' dB';$('gainStat').textContent=(rendered.gain>=0?'+':'')+rendered.gain.toFixed(1)+' dB';$('lufsStat').textContent=rendered.la.toFixed(1)+' / '+rendered.lb.toFixed(1);}
 function saveFile(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-$('stop').onclick=()=>stop();$('loop').onclick=()=>{looping=!looping;$('loop').setAttribute('aria-pressed',String(looping));compTransport.loop(looping);};$('vol').oninput=()=>{const v=+$('vol').value;$('volVal').textContent=v+' dB';if(master)master.gain.setTargetAtTime(lin(v),ctx.currentTime,.015);};$('src').onchange=()=>{stop();if($('src').value==='probe')$('match').checked=false;calculate();};for(const id of ['amRate','amDepth','probeDelay','probeMask'])$(id).onchange=()=>{stop();calculate();};$('match').onchange=scheduleCalc;$('reveal').onclick=()=>{const show=$('viz').hidden;$('viz').hidden=!show;$('reveal').setAttribute('aria-pressed',String(show));$('reveal').textContent=show?'Masquer':'Afficher les mesures';if(show)draw();};window.addEventListener('resize',()=>{if(!$('viz').hidden)draw();});
-$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const t=++token;compJob12.cancel();stop();setStatus('Décodage…');try{if(f.size>100*1024*1024)throw Error('Fichier trop volumineux');const c=getContext();const b=await c.decodeAudioData(await f.arrayBuffer());if(t!==token)return;if(b.duration>30||b.numberOfChannels>2)throw Error('Choisir un fichier mono/stéréo de 30 secondes maximum.');const n=Math.round(b.duration*SR);custom=Array.from({length:b.numberOfChannels},(_,j)=>{const a=b.getChannelData(j);if(b.sampleRate===SR)return Float32Array.from(a);return Float32Array.from({length:n},(_,i)=>{const x=i*b.sampleRate/SR,k=Math.min(a.length-1,Math.floor(x));return a[k]+(a[Math.min(k+1,a.length-1)]-a[k])*(x-k);});});$('src').querySelector('[value=custom]').disabled=false;$('src').value='custom';calculate();}catch(e){setStatus('Import impossible : '+e.message);}};
+$('stop').onclick=()=>stop();$('loop').onclick=()=>{looping=!looping;$('loop').setAttribute('aria-pressed',String(looping));compTransport.loop(looping);};$('vol').oninput=updateCompMonitor;$('src').onchange=()=>{stop();importMessage('compImportInfo',$('src').value==='custom'?compImportMeta:'');if($('src').value==='probe')$('match').checked=false;calculate();};for(const id of ['amRate','amDepth','probeDelay','probeMask'])$(id).onchange=()=>{stop();calculate();};$('match').onchange=scheduleCalc;$('reveal').onclick=()=>{const show=$('viz').hidden;$('viz').hidden=!show;$('reveal').setAttribute('aria-pressed',String(show));$('reveal').textContent=show?'Masquer':'Afficher les mesures';if(show)draw();};window.addEventListener('resize',()=>{if(!$('viz').hidden)draw();});
+$('file').onchange=async()=>{const input=$('file'),f=input.files[0];if(!f)return;const t=++token;compJob12.cancel();stop();setStatus('Décodage…');importMessage('compImportInfo','Décodage : '+f.name);try{const result=await decodeImport(f,false);if(t!==token)return;if(!result){importMessage('compImportInfo','Import annulé : source précédente conservée.');setStatus('Import annulé.');return}custom=result.channels;const opt=$('src').querySelector('[value=custom]');opt.disabled=false;opt.textContent='Import : '+f.name;$('src').value='custom';compImportMeta=f.name+' · '+result.meta;importMessage('compImportInfo',compImportMeta);calculate();}catch(e){if(t!==token)return;importMessage('compImportInfo','Import impossible : '+e.message+' · source précédente conservée.',true);setStatus('Import impossible : '+e.message);}finally{input.value='';}};
+function updateCompMonitor(){const db=+$('vol').value;$('volVal').textContent=ENS11.monitorLabel(db,compTransport.setMonitor(db));}
 function compContext(){ENS11.context('compression',[...CONTROL.map(([k,label])=>ENS11.inputTarget(k,label)),ENS11.inputTarget('vol','Écoute'),ENS11.inputTarget('amRate','Modulation (stimulus)'),ENS11.inputTarget('amDepth','Profondeur (stimulus)'),ENS11.inputTarget('probeDelay','Délai (stimulus)')],document.querySelector('main'))}
 function restoreCompression(){compContext();if(rendered)ENS11.setFile(rendered.map.A,rendered.map.B,SR,()=>compTransport.position())}
 const rsKeys=[['attack','Impacts synthétiques'],['scene','Scène réverbérante synthétique'],['release','Fond + événements synthétiques'],['level','Niveaux synthétiques'],['voice','Parole synthétique'],['vocode','Parole vocodée'],['am','Bruit modulé'],['tone440','Référence · sinus 440 Hz'],['tone880','Référence · sinus 880 Hz'],['pulse880','Référence · 880 Hz pulsé'],['custom','Import personnel']];
 function rsChanged(){}
-let rsImports={A:null,B:null},rsNames={A:'',B:''},rsSeq=0;
+let rsImports={A:null,B:null},rsNames={A:'',B:''},rsSeq={A:0,B:0};
+const IMPORT_MAX=30,IMPORT_BYTES=100*1024*1024;let compImportMeta='',rsImportMeta={A:'',B:''};
+function readPcmWav(bytes){
+ const v=new DataView(bytes),n=v.byteLength,ascii=(p,len)=>String.fromCharCode(...new Uint8Array(bytes,p,len));
+ if(n<12||ascii(0,4)!=='RIFF'||ascii(8,4)!=='WAVE')return null;
+ let fmt=null,data=null;for(let p=12;p+8<=n;){const id=ascii(p,4),len=v.getUint32(p+4,true),at=p+8;if(len>n-at)throw Error('WAV incomplet (bloc '+id+')');if(id==='fmt '&&len>=16){let tag=v.getUint16(at,true);if(tag===65534&&len>=40)tag=v.getUint16(at+24,true);fmt={tag,ch:v.getUint16(at+2,true),sr:v.getUint32(at+4,true),align:v.getUint16(at+12,true),bits:v.getUint16(at+14,true)}}if(id==='data'&&!data)data={at,len};p=at+len+(len%2)}
+ if(!fmt||!data)throw Error('WAV : en-tête ou données manquants');
+ const {tag,ch,sr,align,bits}=fmt,step=bits/8;
+ if(!((tag===1&&[8,16,24,32].includes(bits))||(tag===3&&[32,64].includes(bits))))return null;
+ if(![1,2].includes(ch))throw Error('Choisir un fichier mono ou stéréo (1 ou 2 canaux).');
+ if(sr<8000||sr>384000||align!==ch*step||data.len<align||data.len%align)throw Error('WAV : format ou alignement invalide');
+ const frames=data.len/align,duration=frames/sr;
+ function extract(start,sec){const first=Math.min(frames-1,Math.round(start*sr)),count=Math.min(frames-first,Math.max(1,Math.round(sec*sr))),channels=Array.from({length:ch},()=>new Float32Array(count));let invalid=false;
+ for(let i=0;i<count;i++)for(let j=0;j<ch;j++){const pos=data.at+(first+i)*align+j*step;let x=tag===3?(bits===32?v.getFloat32(pos,true):v.getFloat64(pos,true)):bits===8?(v.getUint8(pos)-128)/128:bits===16?v.getInt16(pos,true)/32768:bits===24?((v.getUint8(pos)|v.getUint8(pos+1)<<8|v.getInt8(pos+2)<<16)/8388608):v.getInt32(pos,true)/2147483648;if(!Number.isFinite(x)){invalid=true;x=0}channels[j][i]=x}
+ if(invalid)throw Error('WAV flottant : échantillons non finis');return channels}
+ return {sr,ch,duration,format:'WAV '+(tag===3?'float ':'PCM ')+bits+' bits',extract}
+}
+let importDialogQueue=Promise.resolve();
+function chooseExcerpt(file,duration){
+ const task=()=>new Promise(resolve=>{
+  const d=$('importExcerpt'),start=$('excerptStart'),length=$('excerptDuration'),info=$('excerptRange');
+  $('excerptInfo').textContent=file.name+' · '+duration.toFixed(2)+' s. Sélectionner la portion à traiter (30 s maximum).';
+  start.value='0';length.value=String(IMPORT_MAX);start.max=String(Math.max(0,duration-.02));length.max=String(IMPORT_MAX);
+  const validate=()=>{const a=Number(start.value),b=Number(length.value),ok=start.value!==''&&length.value!==''&&a>=0&&b>=.02&&b<=IMPORT_MAX&&a+b<=duration+.00001;info.textContent=ok?'Extrait : '+a.toFixed(2)+' → '+(a+b).toFixed(2)+' s':'Début + durée doit rester dans le fichier.';d.querySelector('[value=ok]').disabled=!ok};
+  start.oninput=length.oninput=validate;validate();d.returnValue='cancel';d.onclose=()=>resolve(d.returnValue==='ok'?{start:Number(start.value),sec:Number(length.value)}:null);d.showModal()
+ });
+ const next=importDialogQueue.then(task,task);importDialogQueue=next.catch(()=>{});return next;
+}
+function resampleImport(ch,sr){if(sr===SR)return ch;const n=Math.max(1,Math.round(ch[0].length*SR/sr));return ch.map(a=>Float32Array.from({length:n},(_,i)=>{const x=Math.min(a.length-1,i*sr/SR),k=Math.floor(x);return a[k]+(a[Math.min(k+1,a.length-1)]-a[k])*(x-k)}))}
+function importMono(ch){if(ch.length===1)return {channels:ch,note:''};const out=rsMono(ch),energy=a=>{let e=0;for(let x of a)e+=x*x;return e},left=energy(ch[0]),right=energy(ch[1]),m=energy(out),top=Math.max(left,right);
+ // Do not turn phase-opposed stereo into near silence without warning.
+ if(top>0&&m<top*.01){const k=left>=right?0:1;return {channels:[ch[k]],note:' · stéréo : annulation au mixage mono, canal '+(k?'droit':'gauche')+' conservé'}};
+ return {channels:[out],note:' · stéréo réduite en mono (L+R)/2'};
+}
+async function decodeImport(file,mono){
+ if(file.size>IMPORT_BYTES)throw Error('Fichier trop volumineux (> 100 Mo).');
+ let bytes=await file.arrayBuffer(),decoded=readPcmWav(bytes);
+ if(!decoded){let b;try{b=await getContext().decodeAudioData(bytes)}catch{throw Error('Format non décodable par ce navigateur. Essayer WAV PCM 16 ou 24 bits.')}
+  const ch=b.numberOfChannels,sr=b.sampleRate;if(![1,2].includes(ch))throw Error('Choisir un fichier mono ou stéréo (1 ou 2 canaux).');
+  decoded={sr,ch,duration:b.duration,format:'Audio décodé (fréquence après décodage)',extract:(start,sec)=>{let from=Math.round(start*sr),to=Math.min(b.length,from+Math.round(sec*sr));return Array.from({length:ch},(_,j)=>b.getChannelData(j).slice(from,to))}}
+ }
+ const {duration,sr,ch,format}=decoded;if(!Number.isFinite(duration)||duration<.02)throw Error('Fichier trop court (minimum 0,02 s).');
+ const range=duration>IMPORT_MAX+.00001?await chooseExcerpt(file,duration):{start:0,sec:duration};if(!range)return null;
+ let channels=decoded.extract(range.start,range.sec),note='';if(mono){const m=importMono(channels);channels=m.channels;note=m.note}
+ channels=resampleImport(channels,sr);const pk=ENS11.monitorPeak({in:channels});
+ if(pk<1e-8)note+=' · attention : signal silencieux';else if(pk<.00316)note+=' · attention : signal très faible';
+ const meta=format+' · '+(sr/1000)+' kHz · '+(ch===1?'mono':'stéréo')+' · '+duration.toFixed(2)+' s'+(duration>IMPORT_MAX+.00001?' · extrait '+range.start.toFixed(2)+'–'+(range.start+channels[0].length/SR).toFixed(2)+' s':'')+(sr!==SR?' · rééchantillonné à 48 kHz':'')+' · crête '+(pk? (20*Math.log10(pk)).toFixed(1)+' dBFS':'−∞ dBFS')+note;
+ return {channels,meta}
+}
+function importMessage(id,msg,error=false){const e=$(id);e.textContent=msg;e.classList.toggle('error',error)}
 function rsMono(ch){if(ch.length===1)return ch[0];return Float32Array.from(ch[0],(v,i)=>(v+ch[1][i])*.5);}
 function morphRef13(key){const sr=48000,n=sr*3;return Float32Array.from({length:n},(_,i)=>{let t=i/sr,f=key==='tone440'?440:880,amp=key==='pulse880'?Math.max(0,Math.sin(2*Math.PI*1.6*t))**2:1,edge=Math.min(1,i/960,(n-1-i)/960);return .3*Math.sin(2*Math.PI*f*t)*amp*edge})}
 
@@ -305,23 +455,23 @@ ORDER.forEach((i,j)=>{const l=LESSONS[i],b=document.createElement('button');b.te
 </style>
 <main id="inst" hidden>
 <header><div><div class="eyebrow">ENSAV / Sound design</div><h1>Sound Design</h1></div><button id="back">← Compression</button></header>
-<nav id="less"></nav><div id="ab6" class="row"><button id="one6">▶ Écoute 1</button><button id="two6">▶ Écoute 2</button><button id="quiet6">■</button><small id="which6">Deux réglages d’un même paramètre</small></div><section id="process" class="panel" hidden>
+<nav id="less"></nav><div id="ab6" class="row"><h3 class="mobile-section-title">Réglages de référence</h3><button id="one6">▶ Écoute 1</button><button id="two6">▶ Écoute 2</button><button id="quiet6">■</button><small id="which6">Deux réglages d’un même paramètre</small></div><section id="process" class="panel" hidden>
 <div class="eyebrow">Matières enregistrées · 48 kHz</div>
 <h2 id="procTitle"></h2><p id="procTask"></p>
-<div class="row"><p id="sources"></p><button id="morphTest" hidden>Référence de test</button></div><div id="fxSources" class="grid" style="margin:12px 0"><div><label id="rsLabelA" for="rsA">Matière A</label><select id="rsA" style="width:100%"></select><label class="file" style="display:block;margin-top:8px">Importer A <input type="file" id="rsFileA" accept="audio/*,.wav,.aif,.aiff,.flac"></label></div><div><label id="rsLabelB" for="rsB">Matière B</label><select id="rsB" style="width:100%"></select><label class="file" style="display:block;margin-top:8px">Importer B <input type="file" id="rsFileB" accept="audio/*,.wav,.aif,.aiff,.flac"></label></div></div>
-<article id="procF" style="margin:18px 0"></article>
-<div class="row"><button id="dry">▶ A seul</button><button id="wet">▶ Résultat</button><button id="fxRef" hidden>▶ Source B</button><button id="fxDelta">▶ Δ</button><button id="fxLoop" aria-pressed="false">Loop</button><label id="fxMatchLabel"><input id="fxMatch" type="checkbox" checked> Sonie compensée</label><button id="halt">■ Arrêt</button><button id="saveFx">Exporter WAV</button></div>
-<p class="muted" id="procInfo" role="status"></p><p id="fxHelp" class="muted">A/B/Δ commutent sur la même position temporelle ; un second clic arrête l’écoute. La compensation de sonie est désactivable ; Δ = A − résultat brut. Les rendus sont recalculés pendant le geste et la lecture se poursuit par fondu. Les notes échantillonnées déjà jouées gardent leur ancien rendu.</p>
+<div class="row"><p id="sources"></p><button id="morphTest" hidden>Référence de test</button></div><div id="fxSources" class="grid" style="margin:12px 0"><h3 class="mobile-section-title">Sources sonores</h3><div><label id="rsLabelA" for="rsA">Matière A</label><select id="rsA" style="width:100%"></select><label class="file" style="display:block;margin-top:8px">Importer A <input type="file" id="rsFileA" accept="audio/*,.wav,.aif,.aiff,.flac"></label><small id="rsImportInfoA" class="import-info" role="status"></small></div><div><label id="rsLabelB" for="rsB">Matière B</label><select id="rsB" style="width:100%"></select><label class="file" style="display:block;margin-top:8px">Importer B <input type="file" id="rsFileB" accept="audio/*,.wav,.aif,.aiff,.flac"></label><small id="rsImportInfoB" class="import-info" role="status"></small></div></div>
+<div id="fxParameters"><h3 class="mobile-section-title">Paramètres du traitement</h3><article id="procF" style="margin:18px 0"></article></div>
+<div class="row" id="fxTransportRow"><h3 class="mobile-section-title">Écoute comparative</h3><button id="dry">▶ A seul</button><button id="wet">▶ Résultat</button><button id="fxRef" hidden>▶ Source B</button><button id="fxDelta">▶ Δ</button><button id="fxLoop" aria-pressed="false">Loop</button><label id="fxMatchLabel"><input id="fxMatch" type="checkbox" checked> Sonie compensée</label><button id="halt">■ Arrêt</button><button id="saveFx">Exporter WAV</button></div>
+<p class="muted" id="procInfo" role="status"></p><p id="fxHelp" class="muted">A/B/Δ commutent sur la même position temporelle ; un second clic arrête l’écoute. La compensation de sonie est désactivable ; Δ = A − résultat brut. Les rendus sont recalculés pendant le geste et la lecture se poursuit par fondu. Les notes échantillonnées déjà jouées gardent leur ancien rendu. Le gain d’écoute des fichiers est commun à A/B/Δ et ne modifie pas les exports ; le clavier possède sa propre protection de crêtes.</p>
 </section>
 
-<section class="panel"><h2 id="goal"></h2><p id="task"></p><div class="row"><button id="repeat">▶ Note de référence</button><button id="resetPatch">Revenir au réglage initial</button></div></section>
-<div id="synthControls" class="row spread"><label>Onde <select id="shape"><option value="sine">Sine</option><option value="triangle">Triangle</option><option value="sawtooth">Saw</option><option value="square">Square</option><option value="noise">White noise</option></select></label><button id="down">− octave</button><strong id="oct"></strong><button id="up">+ octave</button><button id="panic" class="red">■ All notes off</button></div>
+<section class="panel" id="goalPanel"><h2 id="goal"></h2><p id="task"></p><div class="row"><button id="repeat">▶ Note de référence</button><button id="resetPatch">Revenir au réglage initial</button></div></section>
+<div id="synthControls" class="row spread"><h3 class="mobile-section-title">Clavier · synthèse</h3><label>Onde <select id="shape"><option value="sine">Sine</option><option value="triangle">Triangle</option><option value="sawtooth">Saw</option><option value="square">Square</option><option value="noise">White noise</option></select></label><button id="down">− octave</button><strong id="oct"></strong><button id="up">+ octave</button><button id="panic" class="red">■ All notes off</button></div>
 <section class="panel" id="osc2panel" hidden><div class="row spread"><h3>Osc 2</h3><div class="row"><label>Onde <select id="shape2"><option value="sine">Sine</option><option value="triangle">Triangle</option><option value="sawtooth">Saw</option><option value="square">Square</option><option value="noise">White noise</option></select></label><label>Octave <select id="oct2"><option value="-1">−1</option><option value="0" selected>0</option><option value="1">+1</option><option value="2">+2</option></select></label></div></div><article><label><output id="lv2"></output>Level<input id="level2" type="range" min="0" max="100" value="60"></label><label><output id="dt2"></output>Detune<input id="detune2" type="range" min="-50" max="50" value="8"></label></article></section>
 <div id="ensLiveCompare" class="row"><button id="liveA" aria-pressed="false">A · avant filtre</button><button id="liveB" aria-pressed="true">B · après filtre</button><button id="liveDelta" aria-pressed="false">Δ</button><small>Temps réel · sans compensation</small></div>
-<div id="sampleControls" class="row" hidden><label>Clavier · matière <select id="sampleChoice"><option value="W">Résultat</option><option value="D">A originale</option><option value="B">B originale</option></select></label><button id="sampleDown">− octave</button><strong id="sampleOct"></strong><button id="sampleUp">+ octave</button><button id="samplePanic">■ All notes off</button><small>Do 4 (MIDI 60) = vitesse originale · vélocité = amplitude</small></div>
+<div id="sampleControls" class="row" hidden><h3 class="mobile-section-title">Clavier · échantillonnage</h3><label>Clavier · matière <select id="sampleChoice"><option value="W">Résultat</option><option value="D">A originale</option><option value="B">B originale</option></select></label><button id="sampleDown">− octave</button><strong id="sampleOct"></strong><button id="sampleUp">+ octave</button><button id="samplePanic">■ All notes off</button><small>Do 4 (MIDI 60) = vitesse originale · vélocité = amplitude</small></div>
 <div class="keys" id="keys"></div>
-<div id="volumeRow" class="row spread"><small id="live" role="status">Clavier tactile ou physique.</small><label>Écoute <input id="volume" type="range" min="0" max="100" value="35" style="width:92px"></label></div>
-<section id="faderPanel" class="panel"><article id="faders"></article><details id="see"><summary>Forme d’onde et spectre</summary><p>Amplitude instantanée · 43 ms environ à 48 kHz</p><canvas id="scope"></canvas><p>Spectre · 0 à 8 kHz</p><canvas id="spec"></canvas></details></section>
+<div id="volumeRow" class="row spread"><h3 class="mobile-section-title">Niveau d’écoute</h3><small id="live" role="status">Clavier tactile ou physique.</small><label for="volume">Gain d’écoute <span id="sdVolVal">+12 dB</span> <input id="volume" type="range" min="-60" max="24" step="1" value="12" style="width:150px"></label><small id="keyboardGuard" role="status"></small></div>
+<section id="faderPanel" class="panel"><h3 class="mobile-section-title">Paramètres de synthèse</h3><article id="faders"></article><details id="see"><summary>Forme d’onde et spectre</summary><p>Amplitude instantanée · 43 ms environ à 48 kHz</p><canvas id="scope"></canvas><p>Spectre · 0 à 8 kHz</p><canvas id="spec"></canvas></details></section>
 <section class="panel"><div class="row"><button id="midi">Activer le MIDI</button><select aria-label="Entrée MIDI" id="ports"><option>Aucune entrée</option></select><button id="osc">Activer OSC</button></div><p id="midist" class="muted"></p><p id="oscst" class="muted"></p><details><summary>Commandes externes</summary><p>Notes et vélocité sur tous les canaux. MIDI Learn permet d’affecter un CC absolu libre à un paramètre du module ; les CC de synthèse prédéfinis restent disponibles sans affectation personnalisée.</p><p>Pour OSC, lancer le script fourni et ouvrir son adresse locale. Envoyer au port UDP 9011 du poste. Exemple avec /son/note et deux entiers 60 et 96, puis 60 et 0 pour relâcher. Chaque paramètre accepte /son/cc/N avec N = numéro CC et une valeur flottante de 0 à 1. /son/stop coupe tout.</p></details></section>
 <section id="book" class="panel">
 <h3>Réglage mémorisé</h3>
@@ -340,7 +490,7 @@ const lessons=[
 ['Filtre','Filtre low-pass','Cutoff et resonance.','sawtooth',[.03,.15,.8,.25,4200,1,4,0],[4,5]],
 ['LFO','Modulation d’amplitude (LFO)','LFO (oscillateur basse fréquence) : sa fréquence (rate) règle la vitesse du tremolo, sa profondeur (depth) l’ampleur de la variation de volume.','noise',[.02,.1,1,.1,6000,0,4,.8],[6,7]],
 ['Atelier','Synthèse soustractive','Atelier : oscillateur, ADSR, filtre low-pass et modulation d’amplitude réunis dans un même instrument.','sawtooth',[.35,.4,.55,.8,1150,3,1,.45],[0,1,2,3,4,5,6,7]]];
-let C,bus,levelNode,an,preAn,preGain,postGain,liveKey="B",filter,lfo,depth,trem,noise,midi,port,events,base=60,stage=0,seq=0;const voices=new Map(),all=new Set(),p={},held={},buttons=new Map();
+let C,bus,levelNode,fileMonitor,sampleLevel,keyboardLimiter,samplePeak=0,an,preAn,preGain,postGain,liveKey="B",filter,lfo,depth,trem,noise,midi,port,events,base=60,stage=0,seq=0;const voices=new Map(),all=new Set(),p={},held={},buttons=new Map();
 const extra=[
 ['Additive','Synthèse additive','Combinaison de la fondamentale et des harmoniques 2, 3 et 5.','sine',[0,0,0],[['H2',0,1,16,''],['H3',0,1,17,''],['H5',0,1,18,'']]],
 ['FM','Modulation de fréquence','Fréquence du modulator = fréquence de la note × ratio. Index : déviation en multiples de cette fréquence.','sine',[2,0],[['Rapport',.25,4,19,''],['Indice',0,6,20,'']]],
@@ -387,11 +537,11 @@ function connectTone(v,n){
 }
 
 function setup(){
-if(!C){C=getContext();bus=C.createGain();bus.gain.value=.075;filter=C.createBiquadFilter();filter.type='lowpass';trem=C.createGain();lfo=C.createOscillator();depth=C.createGain();lfo.connect(depth).connect(trem.gain);lfo.start();an=C.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.4;preAn=C.createAnalyser();preAn.fftSize=4096;preAn.smoothingTimeConstant=.4;preGain=C.createGain();postGain=C.createGain();preGain.gain.value=0;postGain.gain.value=1;levelNode=C.createGain();let limiter=C.createDynamicsCompressor();limiter.threshold.value=-8;limiter.ratio.value=16;limiter.attack.value=.002;limiter.release.value=.15;bus.connect(preAn).connect(preGain).connect(levelNode);bus.connect(filter).connect(trem).connect(an).connect(postGain).connect(levelNode);levelNode.connect(limiter).connect(C.destination);noise=C.createBuffer(1,C.sampleRate*2,C.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;apply();monitorLive(liveKey)}
+if(!C){C=getContext();bus=C.createGain();bus.gain.value=.075;filter=C.createBiquadFilter();filter.type='lowpass';trem=C.createGain();lfo=C.createOscillator();depth=C.createGain();lfo.connect(depth).connect(trem.gain);lfo.start();an=C.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.4;preAn=C.createAnalyser();preAn.fftSize=4096;preAn.smoothingTimeConstant=.4;preGain=C.createGain();postGain=C.createGain();preGain.gain.value=0;postGain.gain.value=1;levelNode=C.createGain();fileMonitor=C.createGain();fileMonitor.gain.value=1;fileMonitor.connect(C.destination);sampleLevel=C.createGain();keyboardLimiter=C.createDynamicsCompressor();keyboardLimiter.threshold.value=-3;keyboardLimiter.knee.value=0;keyboardLimiter.ratio.value=20;keyboardLimiter.attack.value=.001;keyboardLimiter.release.value=.08;const guard=C.createWaveShaper();guard.curve=Float32Array.from({length:8193},(_,i)=>Math.max(-ENS11.MON_CEILING,Math.min(ENS11.MON_CEILING,(i-4096)/4096)));guard.oversample='none';bus.connect(preAn).connect(preGain).connect(levelNode);bus.connect(filter).connect(trem).connect(an).connect(postGain).connect(levelNode);levelNode.connect(keyboardLimiter);sampleLevel.connect(keyboardLimiter);keyboardLimiter.connect(guard).connect(C.destination);noise=C.createBuffer(1,C.sampleRate*2,C.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;apply();updateSDMonitor();monitorLive(liveKey);watchKeyboardGuard()}
 if(mode<0&&!root.hidden)ENS11.setLive(preAn,an,C.sampleRate);if(C.state!=='running')C.resume().catch(()=>el('live').textContent='Audio suspendu · toucher une touche.')}
 function monitorLive(key){liveKey=key;for(const [id,k] of [['liveA','A'],['liveB','B'],['liveDelta','DELTA']])el(id).setAttribute('aria-pressed',String(key===k));if(C){let t=C.currentTime;preGain.gain.setTargetAtTime(key==='B'?0:1,t,.004);postGain.gain.setTargetAtTime(key==='A'?0:key==='DELTA'?-1:1,t,.004)}}
 for(const [id,k] of [['liveA','A'],['liveB','B'],['liveDelta','DELTA']])el(id).onclick=()=>monitorLive(k);
-function apply(){if(!C)return;for(let [x,v] of [[filter.frequency,p.cut],[filter.Q,p.Q],[lfo.frequency,p.rate],[depth.gain,p.depth/2],[trem.gain,1-p.depth/2],[levelNode.gain,+el('volume').value/100]])x.setTargetAtTime(v,C.currentTime,.009)}
+function apply(){if(!C)return;for(let [x,v] of [[filter.frequency,p.cut],[filter.Q,p.Q],[lfo.frequency,p.rate],[depth.gain,p.depth/2],[trem.gain,1-p.depth/2]])x.setTargetAtTime(v,C.currentTime,.009)}
 function off(id,fast=false){if(sampleVoices.has(id))return sampleOff(id,fast);let v=voices.get(id);if(!v)return;voices.delete(id);let t=C.currentTime,r=fast?.01:p.R,g=v.g.gain;let gain=v.amp*Math.min(1,(t-v.t)/v.a);if(t-v.t>v.a)gain=v.amp*(1-(1-v.s)*Math.min(1,(t-v.t-v.a)/v.d));g.cancelScheduledValues(t);g.setValueAtTime(Math.max(0,gain),t);g.linearRampToValueAtTime(0,t+r);v.o.stop(t+r+.01);if(v.o2)v.o2.stop(t+r+.01);lights()}
 function lights(){for(let [n,b] of buttons)b.classList.toggle('lit',[...voices.values(),...sampleVoices.values()].some(v=>v.n===n))}
 function on(id,n,vel=96){if(mode>=0)return sampleOn(id,n,vel);if(root.hidden||!Number.isInteger(n)||n<0||n>127)return;if(!vel)return off(id);setup();off(id,true);if(voices.size>=8)off(voices.keys().next().value,true);let t=C.currentTime,o,g=C.createGain(),amp=Math.min(127,vel)/127;
@@ -405,7 +555,7 @@ lessons.forEach(([name],i)=>{let b=document.createElement('button');b.textConten
 const letters='qzsedftgyhujkolpm',codes=Array.from(letters,x=>'Key'+x.toUpperCase());
 function keyboard(){panic();buttons.clear();el('keys').replaceChildren();el('oct').textContent='Do '+(base/12-1);el('sampleOct').textContent=el('oct').textContent;let white=0;for(let i=0;i<17;i++){let b=document.createElement('button'),black=[1,3,6,8,10].includes(i%12),n=i+base;b.style.left=(white-(black?.31:0))*10+'%';b.style.width=black?'6.2%':'10%';if(black)b.className='black';else white++;b.textContent=('qzs edftgyhujkolpm'.replace(' ',''))[i].toUpperCase();b.setAttribute('aria-label','Note '+n);buttons.set(n,b);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);on('p'+e.pointerId,n)};b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>off('p'+e.pointerId);el('keys').append(b)}}
 window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&e.target?.type!=='range')return;if(root.hidden||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='Escape')return panic();let i=letters.indexOf(e.key.toLowerCase());if(i>=0&&e.key.length===1){held[e.code]=1;on(e.code,base+i)}});window.addEventListener('keyup',e=>{if(held[e.code]){off(e.code);delete held[e.code]}});window.addEventListener('blur',panic);
-el('down').onclick=()=>{base=Math.max(24,base-12);keyboard()};el('up').onclick=()=>{base=Math.min(96,base+12);keyboard()};el('panic').onclick=panic;el('sampleDown').onclick=el('down').onclick;el('sampleUp').onclick=el('up').onclick;el('samplePanic').onclick=panic;el('volume').oninput=apply;el('resetPatch').onclick=()=>loadStage(stage);
+el('down').onclick=()=>{base=Math.max(24,base-12);keyboard()};el('up').onclick=()=>{base=Math.min(96,base+12);keyboard()};el('panic').onclick=panic;el('sampleDown').onclick=el('down').onclick;el('sampleUp').onclick=el('up').onclick;el('samplePanic').onclick=panic;el('volume').oninput=updateSDMonitor;el('resetPatch').onclick=()=>loadStage(stage);
 el('repeat').onclick=()=>{if(voices.has('demo')){off('demo');return}panic();let s=seq;on('demo',base);setTimeout(()=>{if(s===seq)off('demo')},1800)};
 /* La vue universelle remplace les anciennes vues Scope / Spec. */
 function cc(num,u){if(mode>=0)return;let i=fields.findIndex(f=>f[4]===num);if(i>=0&&Number.isFinite(u)&&!ENS11.hasMapping("f"+i)){set(i,u);if(i<8||lessons[stage][5].includes(i))el("lab"+i).hidden=false}}
@@ -544,14 +694,24 @@ fxList.push(
 ;fxList.push(['Env morph','Transplantation d’enveloppe','A est la porteuse ; seule l’enveloppe RMS centrée de B est transférée à A. 0 = A, 1 = enveloppe B sur le contenu de A. La durée reste celle de A. Soutien : lorsqu’A est presque silencieuse, une petite boucle de A elle-même peut constituer le porteur ; aucune composante de B n’est mélangée.',[['Transfert enveloppe B',0,1,1,.01],['Smoothing · ms',2,200,20,1],['Continuité de A',0,1,1,1]]]);
 fxList.push(['TCE','Time Compression / Expansion','Change la durée sans modifier volontairement la hauteur : 25 % à 1600 % (maximum 120 s). À 100 %, identité. Auto : WSOLA jusqu’à 400 %, puis phase vocoder spectral. Les modes peuvent être forcés ; le spectral étire davantage les textures mais peut lisser les attaques.',[['Durée · %',25,1600,200,1],['Algorithme',0,2,0,1]]]);
 let mode=-1,fxBuffer,fxNode,fxTimer,fxRaw,fxSecond,fxReady=false,fxLoop=false,sampleCache={};const sampleVoices=new Map();
-const fxTransport=new ENS11.Compare(()=>{fxButtons12(null);el('live').textContent='Arrêt'});
+const fxTransport=new ENS11.Compare(()=>{fxButtons12(null);el('live').textContent='Arrêt'},12);
 function fxButtons12(active){for(const [id,label] of [['dry','A seul'],['wet','Résultat'],['fxRef','Source B'],['fxDelta','Δ']]){el(id).setAttribute('aria-pressed',String(id===active));el(id).dataset.listenLabel||=(el(id).textContent.replace(/^[▶■]\s*/,'')||label);el(id).textContent=(id===active?'■ ':'▶ ')+el(id).dataset.listenLabel}}
 function sampleOff(id,fast=false){const v=sampleVoices.get(id);if(!v)return;sampleVoices.delete(id);const t=C.currentTime,r=fast?.008:.035;v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,r/4);try{v.o.stop(t+r)}catch{}lights()}
 function samplePanic(){for(const id of [...sampleVoices.keys()])sampleOff(id,true)}
 function sampleOn(id,n,vel){if(root.hidden||!Number.isInteger(n)||n<0||n>127)return;if(!vel)return sampleOff(id);if(!fxReady){el('live').textContent='Calcul en cours · attendre le nouveau rendu';return}setup();fxStop();sampleOff(id,true);if(sampleVoices.size>=8)sampleOff(sampleVoices.keys().next().value,true);const key=el('sampleChoice').value,a=key==='W'?fxBuffer:key==='D'?fxRaw:fxSecond;if(!a?.length)return;
-let buf=sampleCache[key];if(!buf){buf=C.createBuffer(1,a.length,48000);buf.copyToChannel(a,0);sampleCache[key]=buf}const t=C.currentTime,o=C.createBufferSource(),g=C.createGain();o.buffer=buf;o.playbackRate.value=2**((n-60)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32*vel/127,t+.005);o.connect(g).connect(levelNode);const v={o,g,n};sampleVoices.set(id,v);o.onended=()=>{try{o.disconnect();g.disconnect()}catch{}if(sampleVoices.get(id)===v)sampleVoices.delete(id);lights()};o.start(t);lights();el('live').textContent='Note MIDI '+n+' · vélocité '+vel}
+let buf=sampleCache[key];if(!buf){buf=C.createBuffer(1,a.length,48000);buf.copyToChannel(a,0);sampleCache[key]=buf}const t=C.currentTime,o=C.createBufferSource(),g=C.createGain();o.buffer=buf;o.playbackRate.value=2**((n-60)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8*vel/127,t+.005);o.connect(g).connect(sampleLevel);const v={o,g,n};sampleVoices.set(id,v);o.onended=()=>{try{o.disconnect();g.disconnect()}catch{}if(sampleVoices.get(id)===v)sampleVoices.delete(id);lights()};o.start(t);lights();el('live').textContent='Note MIDI '+n+' · vélocité '+vel}
 function sdContext(){const t=[ENS11.inputTarget('volume','Écoute')];if(mode>=0){fxList[mode][3].forEach((d,i)=>t.push(mode===12&&i===0?{id:'px0',label:d[0],apply:u=>{el('px0').value=Math.round(25*64**u);el('px0').oninput({target:el('px0')})}}:ENS11.inputTarget('px'+i,d[0])));t.push(ENS11.inputTarget('fxMatch','Sonie compensée'));ENS11.context('fx:'+mode,t,root)}else{for(let i=0;i<fields.length;i++)if(i<8||!el('lab'+i).hidden)t.push({id:'f'+i,label:fields[i][1],apply:u=>{el('lab'+i).hidden=false;set(i,u)}});if(stage<5)t.push(ENS11.inputTarget('shape','Onde'));if(stage===4)t.push(...[['level2','Osc 2 · Level'],['detune2','Osc 2 · Detune'],['oct2','Osc 2 · Octave'],['shape2','Osc 2 · Onde']].map(([id,l])=>ENS11.inputTarget(id,l)));ENS11.context('synth:'+stage,t,root)}}
 
+function updateSDMonitor(){
+ const db=+el('volume').value,g=ENS11.monitorLin(db),sampleGain=ENS11.monitorSafe(db,samplePeak),effective=fxTransport.setMonitor(db);
+ el('sdVolVal').textContent=mode>=0?ENS11.monitorLabel(db,effective):ENS11.monitorLabel(db,db);
+ if(C){const t=C.currentTime;levelNode.gain.setTargetAtTime(g,t,.009);sampleLevel.gain.setTargetAtTime(sampleGain,t,.009)}
+}
+function watchKeyboardGuard(){
+ const tick=()=>{if(!root.hidden){const label=el('keyboardGuard'),active=keyboardLimiter.reduction<-1,playing=voices.size||sampleVoices.size;
+ label.textContent=active&&playing?'Protection clavier : '+Math.round(keyboardLimiter.reduction)+' dB':mode>=0&&sampleVoices.size&&ENS11.monitorDb(ENS11.monitorSafe(+el('volume').value,samplePeak))<+el('volume').value-.15?'Clavier : gain plafonné aux crêtes':'';
+ }requestAnimationFrame(tick)};requestAnimationFrame(tick)
+}
 function fxStop(){fxTransport.stop();fxButtons12(null);if(mode>=0)el('live').textContent='Arrêt'}
 function computeFX12({a,b,args,mode,match}){
  let requested=mode===12?args[0]/100:1,ratio=mode===12?Math.min(requested,120*SR/a.length):1,method=mode===12?(args[1]===2||(args[1]===0&&ratio>4)?'Spectral':'WSOLA'):'';
@@ -562,21 +722,23 @@ function computeFX12({a,b,args,mode,match}){
  return {map,second:map.REF?map.REF[0]:safety({B:[b]}).map.B[0],length:out.length,la:loud(map.D),lb:loud(map.W),silent:peak(map.W)<1e-6,tce:mode===12?{requested,ratio,method}:null}
 }
 function fxPayload12(){return {a:rsSource('A'),b:rsSource('B'),args:[0,1,2].map(j=>+(el('px'+j)?.value||0)),mode,match:el('fxMatch').checked}}
-function fxApply12(r,p,more=false,keep=true){if(mode!==p.mode)return;let map=r.map;fxBuffer=map.W[0];fxRaw=map.D[0];fxSecond=r.second;sampleCache={};fxReady=true;fxTransport.prepare(map,48000,keep);if(!root.hidden)ENS11.setFile(map.D,map.W,48000,()=>fxTransport.position(),keep);
+function fxApply12(r,p,more=false,keep=true){if(mode!==p.mode)return;let map=r.map;fxBuffer=map.W[0];fxRaw=map.D[0];fxSecond=r.second;sampleCache={};fxReady=true;fxTransport.prepare(map,48000,keep);samplePeak=ENS11.monitorPeak({D:[fxRaw],W:[fxBuffer],B:[fxSecond]});updateSDMonitor();if(!root.hidden)ENS11.setFile(map.D,map.W,48000,()=>fxTransport.position(),keep);
  el('procInfo').textContent=(more?'Calcul · écoute maintenue… · ':'')+(r.silent?'Sortie silencieuse. ':'')+'Durée '+(r.length/48000).toFixed(2)+' s · A '+r.la.toFixed(1)+' / résultat '+r.lb.toFixed(1)+' LUFS estimés'+(r.tce?' · '+r.tce.method+' · ×'+r.tce.ratio.toFixed(2)+(r.tce.ratio<r.tce.requested?' (limite 120 s)':''):'');for(let k of ['dry','wet','fxRef','fxDelta'])el(k).disabled=false;el('saveFx').disabled=more
 }
 const fxJob12=new LatestDSP12([atelierDSP,advanced,fft6,peakAt,tce11,spectralTCE12,rms13,envMorph13,morphSpectral13,rsEnvelope,rsSample,kFilter,loud,scale,peak,safety,delta12],computeFX12,fxApply12,(e,more)=>{el('procInfo').textContent='Calcul impossible : '+e;el('saveFx').disabled=more||!fxReady});
-function fxRender(){if(mode<0)return;fxJob12.cancel();const p=fxPayload12();fxApply12(computeFX12(p),p,false,false)}
+function fxRender(){if(mode<0)return;fxJob12.cancel();const p=fxPayload12();try{fxApply12(computeFX12(p),p,false,false)}catch(e){fxStop();fxReady=false;el('procInfo').textContent='Calcul impossible : '+e.message;el('saveFx').disabled=true;for(const k of ['wet','fxRef','fxDelta'])el(k).disabled=true;
+ if(p.a?.length){const map=safety({D:[p.a]}).map;fxTransport.prepare(map,48000,false);fxRaw=map.D[0];fxBuffer=null;fxSecond=null;sampleCache={};samplePeak=ENS11.monitorPeak(map);updateSDMonitor();el('dry').disabled=false;ENS11.setFile(map.D,[new Float32Array(p.a.length)],48000,()=>fxTransport.position());el('procInfo').textContent+=' · A reste disponible.'}else el('dry').disabled=true
+ }}
 function fxSchedule12(){if(mode<0)return;el('procInfo').textContent=fxTransport.session?'Calcul · écoute maintenue…':'Calcul…';el('saveFx').disabled=true;fxJob12.schedule(fxPayload12())}
 function showFX(j){
  panic();clearTimeout(fxTimer);fxJob12.cancel();mode=j;if(j>=0)view6();
  for(let node of [...root.children])if(!['HEADER','NAV'].includes(node.tagName)&&!node.classList.contains('ens-shared'))node.hidden=j>=0&&!['process','book','ab6','keys','sampleControls','volumeRow'].includes(node.id);
  el('sampleControls').hidden=j<0;el('ensLiveCompare').hidden=j>=0;
  el('process').hidden=j<0;
- if(j<0)return;
+ if(j<0){updateSDMonitor();return}
  el('live').textContent='Prêt';
  el('fxRef').hidden=!(j===10||j===11);el('morphTest').hidden=!(j===10||j===11);el('morphTest').textContent=j===10?'Test · 440 → 880 Hz':'Test · 440 Hz × pulsations';
- el('rsLabelA').textContent=j===11?'Porteuse A':'Matière A';el('rsLabelB').textContent=j===11?'Enveloppe B':'Matière B';
+ el('rsLabelA').textContent=j===11?'Porteuse A':'Matière A';el('rsLabelB').textContent=j===11?'Enveloppe B':[4,7,10].includes(j)?'Matière B':'Matière B · clavier uniquement';
  let [name,title,task,defs]=fxList[j];el('procTitle').textContent=name+' · '+title;el('procTask').textContent=task;
  el('sources').textContent=['A',...([4,7,10,11].includes(j)?['B']:[])].map(k=>k+' · '+el('rs'+k).selectedOptions[0].textContent).join(' / ');
  el('procF').innerHTML='';defs.forEach(([label,min,max,val,step],i)=>{
@@ -589,7 +751,7 @@ function showFX(j){
  });[...el('less').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===lessons.length+j));sdContext();fxRender()
 }
 fxList.forEach(([name],j)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>showFX(j);el('less').append(b)});
-for(const [k,key] of [['dry','D'],['wet','W'],['fxRef','REF'],['fxDelta','DELTA']])el(k).onclick=async()=>{if(!fxReady)return;samplePanic();setup();try{if(await fxTransport.play(C,levelNode,key,fxLoop)){fxButtons12(k);el('live').textContent=key==='D'?'Lecture de A':key==='W'?'Lecture du résultat':key==='REF'?'Lecture de la source B':'Lecture Δ (A − résultat brut)'}}catch(e){el('live').textContent='Lecture impossible : '+e.message}};
+for(const [k,key] of [['dry','D'],['wet','W'],['fxRef','REF'],['fxDelta','DELTA']])el(k).onclick=async()=>{if(!fxReady&&!(key==='D'&&fxTransport.prepared?.map.D))return;samplePanic();setup();try{if(await fxTransport.play(C,fileMonitor,key,fxLoop)){fxButtons12(k);el('live').textContent=key==='D'?'Lecture de A':key==='W'?'Lecture du résultat':key==='REF'?'Lecture de la source B':'Lecture Δ (A − résultat brut)'}}catch(e){el('live').textContent='Lecture impossible : '+e.message}};
 el('fxLoop').onclick=()=>{fxLoop=!fxLoop;el('fxLoop').setAttribute('aria-pressed',String(fxLoop));fxTransport.loop(fxLoop)};
 el('fxMatch').onchange=fxSchedule12;
 el('morphTest').onclick=()=>{if(mode!==10&&mode!==11)return;el('rsA').value='tone440';el('rsB').value=mode===10?'tone880':'pulse880';el('fxMatch').checked=false;window.rsChanged()};
@@ -619,8 +781,8 @@ function view6(){el("which6").textContent="Deux réglages d’un même paramètr
 el('mem6').onclick=()=>{line6().patch=mode>=0?{sources:el('sources').textContent,values:fxList[mode][3].map((d,j)=>[d[0],+el('px'+j).value])}:{wave:el('shape').value,base,osc2:{...o2},values:{...p}};el('rec6').disabled=false;save6()};
 el('rec6').onclick=()=>{let data=line6().patch;if(!data)return;panic();if(mode>=0){clearTimeout(fxTimer);data.values.forEach(([,v],j)=>{el('px'+j).value=v;el('pv'+j).textContent=v});if(mode===12)el('tcePercent').value=el('px0').value;fxRender();el('state6').textContent='Réglage rappelé sur les sons actuels'}else{base=data.base;keyboard();el('shape').value=data.wave;if(data.osc2)osc2set(data.osc2);fields.forEach(([key,,lo,hi],i)=>set(i,lo?Math.log(data.values[key]/lo)/Math.log(hi/lo):data.values[key]/hi));el('state6').textContent='Réglage rappelé'}};
 
-for(const side of ['A','B']){const el=$('rs'+side);for(const [v,label] of rsKeys){const o=new Option(label,v);if(v==='custom')o.disabled=true;el.add(o);}el.value=side==='A'?'attack':'voice';el.onchange=()=>rsChanged();}
-for(const side of ['A','B']){$('rsFile'+side).onchange=async()=>{const el=$('rsFile'+side),file=el.files[0];if(!file)return;const seq=++rsSeq;stop();setStatus('Décodage '+side+'…');try{if(file.size>100*1024*1024)throw Error('Fichier trop volumineux');const b=await getContext().decodeAudioData(await file.arrayBuffer());if(seq!==rsSeq)return;if(b.duration>15||b.numberOfChannels>2||b.duration<.02)throw Error('Choisir un fichier de 0,02 à 15 s, mono ou stéréo.');const a=rsMono(Array.from({length:b.numberOfChannels},(_,j)=>b.getChannelData(j)));rsImports[side]=b.sampleRate===SR?Float32Array.from(a):Float32Array.from({length:Math.round(b.duration*SR)},(_,i)=>rsSample(a, i*b.sampleRate/SR/Math.max(1,a.length-1)));rsNames[side]=file.name;const opt=$('rs'+side).querySelector('[value=custom]');opt.disabled=false;opt.textContent='Import : '+file.name;$('rs'+side).value='custom';rsChanged();}catch(e){setStatus('Import impossible : '+e.message);}finally{el.value='';}};}
+for(const side of ['A','B']){const el=$('rs'+side);for(const [v,label] of rsKeys){const o=new Option(label,v);if(v==='custom')o.disabled=true;el.add(o);}el.value=side==='A'?'attack':'voice';el.onchange=()=>{importMessage('rsImportInfo'+side,el.value==='custom'?rsImportMeta[side]:'');rsChanged()};}
+for(const side of ['A','B']){$('rsFile'+side).onchange=async()=>{const input=$('rsFile'+side),file=input.files[0];if(!file)return;const seq=++rsSeq[side],status='rsImportInfo'+side;fxStop();samplePanic();importMessage(status,'Décodage : '+file.name);try{const result=await decodeImport(file,true);if(seq!==rsSeq[side])return;if(!result){importMessage(status,'Import annulé : matière précédente conservée.');return}rsImports[side]=result.channels[0];rsNames[side]=file.name;const opt=$('rs'+side).querySelector('[value=custom]');opt.disabled=false;opt.textContent='Import : '+file.name;$('rs'+side).value='custom';rsImportMeta[side]=file.name+' · '+result.meta;importMessage(status,rsImportMeta[side]);if(mode>=0)rsChanged();}catch(e){if(seq===rsSeq[side])importMessage(status,'Import impossible : '+e.message+' · matière précédente conservée.',true);}finally{input.value='';}};}
 loadStage(0);keyboard();ENS11.init();restoreCompression();el('live').textContent='Clavier tactile ou physique.';
 })();
 </script>
@@ -678,6 +840,9 @@ loadStage(0);keyboard();ENS11.init();restoreCompression();el('live').textContent
 (()=>{
  const E=id=>document.getElementById(id), menu=E('mobileModules'), extras=E('mobileExtras'), more=E('mobileMore');
  const comp=document.querySelector('main'), inst=E('inst');
+ const mobileQuery=matchMedia('(max-width:720px),(pointer:coarse) and (max-width:950px)');
+ function toolbarLabels(){E('ensSources').textContent=mobileQuery.matches?'Sources':'Sources / import';more.textContent=mobileQuery.matches?'Plus':'MIDI / OSC / fichiers';}
+ mobileQuery.addEventListener('change',toolbarLabels);toolbarLabels();
  const target=[...comp.querySelector('#nav').children], sd=[...E('less').children];
  function group(label,buttons,prefix,start=0){const g=document.createElement('optgroup');g.label=label;buttons.forEach((b,j)=>{const o=document.createElement('option');o.value=prefix+':'+(j+start);o.textContent=b.textContent.trim().replace(/\s+/g,' ');g.append(o)});menu.append(g)}
  group('Compression / perception',target,'c');group('Synthèse',sd.slice(0,9),'s');group('Sound Design / transformations',sd.slice(9),'s',9);
